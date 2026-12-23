@@ -9,7 +9,7 @@ This guide covers deploying on **Hugging Face Spaces (recommended)**, Docker Com
 [Hugging Face Spaces](https://huggingface.co/spaces) (Docker SDK) is the best place to run Agent Web:
 - **Fast cloud internet:** Git clones, `npm`/`pip`/`uv` installs, and large downloads run at data-center speeds instead of your home/mobile network.
 - **Persistent cloud storage:** A Storage Bucket mounted at `/data` keeps all your workspaces, chat history, logins, skills, and MCP servers across container restarts without consuming local device disk space.
-- **Generous free compute + ready-to-use HTTPS:** Free `2 vCPU / 16 GB RAM` CPU Spaces handle multi-agent coding and Playwright builds easily, and `*.hf.space` provides automatic HTTPS + WebSockets for mobile PWA access and MCP OAuth callbacks.
+- **Affordable cloud compute (~$0.03/hr) + ready-to-use HTTPS:** An **8 vCPU / 32 GB RAM** Space costs around **$0.03/hour**, easily handling multi-agent coding and builds, while `*.hf.space` provides automatic HTTPS + WebSockets for mobile PWA access and MCP OAuth callbacks. Heavier workloads — such as giving an AI agent a virtual display to run **Blender** — may require a **GPU** Space, so prefer **headless (no-display) tools** for everyday CPU-tier work.
 - **Isolated sandbox:** Keeps autonomous agent commands cleanly separated from your personal laptop.
 
 ### Setup Steps

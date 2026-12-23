@@ -1,10 +1,31 @@
 # Agent Web — Setup & Deployment Guide
 
-This guide covers local installation, Docker Compose deployment, Hugging Face Spaces persistence, reverse-proxy HTTPS setup, and multi-engine configuration.
+This guide covers deploying on **Hugging Face Spaces (recommended)**, Docker Compose on a VPS, local Node.js installation, reverse-proxy HTTPS setup, and multi-engine configuration.
 
 ---
 
-## 1. Docker Compose (Self-Hosted Server / VPS)
+## 1. Hugging Face Spaces (Recommended — Best Environment)
+
+[Hugging Face Spaces](https://huggingface.co/spaces) (Docker SDK) is the best place to run Agent Web:
+- **Fast cloud internet:** Git clones, `npm`/`pip`/`uv` installs, and large downloads run at data-center speeds instead of your home/mobile network.
+- **Persistent cloud storage:** A Storage Bucket mounted at `/data` keeps all your workspaces, chat history, logins, skills, and MCP servers across container restarts without consuming local device disk space.
+- **Generous free compute + ready-to-use HTTPS:** Free `2 vCPU / 16 GB RAM` CPU Spaces handle multi-agent coding and Playwright builds easily, and `*.hf.space` provides automatic HTTPS + WebSockets for mobile PWA access and MCP OAuth callbacks.
+- **Isolated sandbox:** Keeps autonomous agent commands cleanly separated from your personal laptop.
+
+### Setup Steps
+1. Create a new Space on [huggingface.co/spaces](https://huggingface.co/spaces) with **SDK: Docker**.
+2. Push this repository to your Space.
+3. In **Settings → Variables and secrets**, add:
+   - `APP_PASSWORD` (Secret — required)
+   - `SESSION_SECRET` (Secret — optional, keeps login cookies valid across restarts)
+   - Optional API keys: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `HF_TOKEN`
+4. *(Recommended)* Attach a **Storage Bucket** mounted at `/data`.
+   - `scripts/entrypoint.sh` automatically detects `/data` and sets `HOME=/data/home` and `WORKSPACE_ROOT=/data/workspace`.
+   - Because Storage Buckets do not preserve symlinks or execute bits, use `agentweb-install` to install stdio MCP servers and keep caches/venvs under `$AGENTWEB_LOCAL`.
+
+---
+
+## 2. Docker Compose (Self-Hosted Server / VPS)
 
 ```bash
 git clone https://github.com/Waifuhtr/agent-web.git
@@ -28,7 +49,7 @@ Make sure your reverse proxy forwards `Upgrade` and `Connection` headers for `/w
 
 ---
 
-## 2. Local Node.js Installation
+## 3. Local Node.js Installation
 
 Prerequisites:
 - Node.js ≥ 20
@@ -41,18 +62,6 @@ npm install
 export APP_PASSWORD="your-strong-password"
 npm start
 ```
-
----
-
-## 3. Hugging Face Spaces (with Persistent Storage Bucket)
-
-1. Create a new Space with **SDK: Docker**.
-2. In **Settings → Variables and secrets**, add:
-   - `APP_PASSWORD` (Secret)
-   - Optional: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `HF_TOKEN`
-3. Attach a **Storage Bucket** mounted at `/data`.
-   - `scripts/entrypoint.sh` automatically detects the mount at `/data` and sets `HOME=/data/home` and `WORKSPACE_ROOT=/data/workspace`.
-   - Because Storage Buckets do not preserve symlinks or execute bits, use `agentweb-install` to install stdio MCP servers and keep caches/venvs under `$AGENTWEB_LOCAL`.
 
 ---
 

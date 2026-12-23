@@ -2,7 +2,7 @@
 
 **A self-hosted, mobile-first web workspace & live `tmux` terminal for AI coding agents** — built around the [Claude Agent SDK](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk), with optional support for **OpenAI Codex CLI**, **Google Gemini CLI**, and **OpenCode**, complete with a built-in **Skill Manager**, **MCP Server Manager**, and **automatic project memory (`MAP.md`)**.
 
-Run it on your own server with Docker Compose, locally with Node.js, or on Hugging Face Spaces — and control your coding agents seamlessly from a desktop browser or your phone (PWA).
+Run it on **[Hugging Face Spaces](https://huggingface.co/spaces) (recommended — the best environment for Agent Web)**, on your own server with Docker Compose, or locally with Node.js — and control your coding agents seamlessly from a desktop browser or your phone (PWA).
 
 ---
 
@@ -32,9 +32,29 @@ CLI coding agents are powerful, but using them remotely from a phone, managing m
 
 ---
 
+## Best Environment: Why Run Agent Web on Hugging Face Spaces?
+
+While Agent Web runs anywhere Docker or Node.js does, **[Hugging Face Spaces](https://huggingface.co/spaces) (Docker SDK)** is the best environment for daily use — and Agent Web is natively engineered around it:
+
+- **Blazing-Fast Data-Center Internet Speed:** Cloning large repositories, running `npm`/`pip`/`uv` installs, fetching SDKs, pulling packages, or downloading large files/datasets runs at cloud data-center bandwidth rather than your home Wi-Fi or mobile cellular connection. Your phone only sends and receives lightweight chat/terminal streams while heavy network I/O happens in the cloud.
+- **Scalable, Persistent Cloud Storage (`/data` Storage Buckets):** Attach a Hugging Face **Storage Bucket** (mounted at `/data`) so all your project workspaces, Git checkouts, chat archives, CLI credentials, Skills, and MCP server sources persist across Space restarts and rebuilds — without filling up your laptop or phone storage. Agent Web's `scripts/entrypoint.sh` and `agentweb-install` are built specifically for this setup, automatically keeping source files on `/data` while rebuilding fast runtimes (`node_modules`, virtualenvs, MCP binaries) on local disk (`$AGENTWEB_LOCAL`) on startup.
+- **Generous Free Compute & One-Click Scaling:** Even the free CPU Space tier (`2 vCPU / 16 GB RAM`) comfortably runs multiple coding agents, test suites, builds, and headless Chromium/Playwright — and you can upgrade CPU or attach a GPU in one click whenever a project needs heavier compute.
+- **Zero-Ops HTTPS, WebSockets & Mobile PWA Access:** Every Space gets a managed `https://<space>.hf.space` endpoint with TLS, WebSocket support, and an encrypted Secrets panel out of the box. No VPS provisioning, Nginx/Caddy reverse-proxy config, SSL renewals, or firewall tweaks — just deploy, set `APP_PASSWORD`, and install it to your phone's home screen.
+- **Clean, Isolated Sandbox:** Running autonomous coding agents (especially in `bypassPermissions` mode) inside a dedicated cloud container keeps your personal machine completely safe from accidental shell commands, global dependency conflicts, or OS clutter.
+
+---
+
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
+### Option 1: Hugging Face Spaces (Recommended — Best Environment)
+
+1. Create a new **Docker** Space on [huggingface.co/spaces](https://huggingface.co/spaces) (you can keep it **Private** or **Public** — Agent Web protects both UI and terminal behind `APP_PASSWORD`).
+2. Push this repository to your Space.
+3. In **Space Settings → Variables and secrets**, add `APP_PASSWORD` as a Secret (plus optional `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `HF_TOKEN`).
+4. *(Highly Recommended)* Attach a **Storage Bucket** mounted at `/data` in Space Settings so all sessions, logins, skills, and MCP servers persist seamlessly across restarts.
+5. Open your Space URL (or install it as a mobile PWA), sign in with `APP_PASSWORD`, create a workspace session, and start coding.
+
+### Option 2: Docker Compose (Self-Hosted Server / VPS)
 
 ```bash
 git clone https://github.com/Waifuhtr/agent-web.git
@@ -50,7 +70,7 @@ Open `http://localhost:7860`, sign in with your `APP_PASSWORD`, create a session
 
 > **Lightweight build:** Set `INSTALL_PLAYWRIGHT=0` build arg if you do not need headless Chrome / Playwright MCP.
 
-### Option 2: Run Locally with Node.js (≥ 20)
+### Option 3: Run Locally with Node.js (≥ 20)
 
 Make sure `git`, `tmux`, and `@anthropic-ai/claude-code` are installed on your machine:
 
@@ -60,12 +80,6 @@ cd agent-web
 npm install
 APP_PASSWORD=change-me npm start
 ```
-
-### Option 3: Hugging Face Spaces (Docker SDK)
-
-1. Create a Docker Space and point it to this repository (or push it to your Space).
-2. Add `APP_PASSWORD` in **Space Settings → Secrets** (plus optional `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`).
-3. *(Recommended)* Attach a **Storage Bucket** mounted at `/data` so sessions, logins, skills, and MCP servers persist across Space restarts.
 
 ---
 

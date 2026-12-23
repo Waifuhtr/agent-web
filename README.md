@@ -137,6 +137,12 @@ See [docs/SETUP.md](docs/SETUP.md) for reverse-proxy, HTTPS, and advanced storag
 
 ---
 
+## Standalone Memory MCP Server
+
+Want only the automatic `MAP.md` symbol/dependency map and project memory for **Claude Code, Cursor, Codex, or Gemini CLI** without running the full web app? Check out **[agentweb-memory](https://github.com/Waifuhtr/agentweb-memory)** — a zero-dependency MCP server & CLI extracted from Agent Web (`npx -y github:Waifuhtr/agentweb-memory`).
+
+---
+
 ## Development & Tests
 
 ```bash

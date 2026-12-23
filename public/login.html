@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1117" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Sign in - Agent Web</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+<link rel="stylesheet" href="/style.css" />
+<script src="/theme.js"></script>
+<script src="/i18n.js"></script>
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="loginForm">
+      <h1>Agent Web</h1>
+      <p class="login-sub" data-i18n="app_sub">Self-hosted AI coding workspace</p>
+      <input type="password" id="password" name="password" data-i18n-placeholder="password_placeholder" placeholder="Password" autofocus autocomplete="current-password" />
+      <button type="submit" id="loginBtn" data-i18n="login_btn">Sign in</button>
+      <div class="error" id="error"></div>
+    </form>
+  </div>
+  <script src="/login.js"></script>
+</body>
+</html>

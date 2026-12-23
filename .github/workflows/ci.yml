@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - name: Syntax check
+        run: |
+          for f in server/*.js scripts/*.js public/*.js; do
+            node -c "$f"
+          done
+      - name: Run unit tests
+        run: npm test

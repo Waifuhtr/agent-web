@@ -1,0 +1,154 @@
+# Agent Web
+
+**A self-hosted, mobile-first web workspace & live `tmux` terminal for AI coding agents** — built around the [Claude Agent SDK](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk), with optional support for **OpenAI Codex CLI**, **Google Gemini CLI**, and **OpenCode**, complete with a built-in **Skill Manager**, **MCP Server Manager**, and **automatic project memory (`MAP.md`)**.
+
+Run it on your own server with Docker Compose, locally with Node.js, or on Hugging Face Spaces — and control your coding agents seamlessly from a desktop browser or your phone (PWA).
+
+---
+
+## Why Agent Web?
+
+CLI coding agents are powerful, but using them remotely from a phone, managing multiple project sessions, keeping MCP servers and Skills alive across container restarts, and preventing agents from wasting tokens re-reading entire codebases every chat are constant friction points.
+
+**Agent Web** wraps official coding agent CLIs in a secure, persistent web application designed specifically for real daily engineering workflows.
+
+---
+
+## Features — What Each One Does & How It Helps You
+
+| Feature | What It Does | Key Benefit |
+|---|---|---|
+| **Multi-Agent Chat UI** | Streams responses, thinking blocks, tool cards, file diffs, and interactive approval prompts for **Claude**, **Codex (GPT)**, **Gemini CLI**, and **OpenCode** — including a **Claude + Gemini** shared-context mode. | Work from any phone or laptop with a full-featured UI; switch models, reasoning effort, and permission modes mid-conversation without losing context. |
+| **Skill Manager** | Install `SKILL.md` skills directly from GitHub URLs, browse/inspect installed skills, and delete them from the sidebar at either **user scope** (`~/.claude/skills`) or **project scope** (`.claude/skills`). | Reuse repeatable engineering workflows across all projects (or keep project-specific rules isolated) in seconds, without manual file wrangling. |
+| **MCP Server Manager & `agentweb-install`** | Inspect live MCP server health, connect remote HTTPS MCP servers with built-in **OAuth callback handling**, reconnect/toggle/remove servers from the UI, and install local stdio MCP servers (`--git`, `--npm`, `--pypi`, `--dir`) cleanly. | Add or authenticate MCP tools even from a phone; `agentweb-install` keeps sources in persistent storage and rebuilds runtimes on fast local disk so servers never break after container restarts. |
+| **Automatic Project Memory & `MAP.md`** | Maintains `.agentweb/MAP.md` (symbols, line numbers, file dependency graph, recent changes), `MEMORY.md`, and `HANDOFF.md` per workspace, plus a **>400-line full-file Read Guard**. | Dramatically reduces wasted tokens and cold-start overhead — new conversations immediately know your architecture instead of re-reading the entire repo. |
+| **Cross-Project Memory & Delegation** | Built-in `agentweb` MCP tools (`projects_list`, `project_read`, `project_search`, `project_send`, `project_reply`, `shared_memory`) connect all your workspace sessions. | Search lessons learned across all projects at once, keep global conventions in `~/.agentweb/SHARED.md`, and hand off self-contained tasks to another project session. |
+| **Mobile-First `tmux` Terminal** | Real `xterm.js` + `node-pty` + `tmux` terminal per session with a touch-friendly key bar (`Esc`, `Tab`, sticky `Ctrl`/`Alt`, `^C`, arrows, copy/paste drawer, `tmux` window buttons). | Interactive CLI logins (`claude`, `codex login --device-auth`, `gh auth login`), long-running builds, and shell debugging work smoothly on mobile screens and survive browser disconnects. |
+| **Workspace Files, Visual Git & `share_file`** | Browse, preview, edit, upload, rename, delete, or ZIP-download workspace files; inspect Git status/diffs, commit, pull, and push; receive agent-generated artifacts directly in chat via `share_file`. | Review diffs, grab build artifacts/reports/logs as chat download cards, and manage your repo without leaving the browser. |
+| **Chat Archives, Search & Markdown Export** | Archives conversations when you start a new chat (with optional handoff summary), lets you restore/resume past chats, and exports any conversation as clean Markdown. | Never lose prior context or decisions; start fresh to keep context windows lean while preserving full history. |
+| **11-Language UI & Reply Language Control** | Ships in **English (default)** plus **10 major languages**: Turkish, Chinese (Simplified), Spanish, French, German, Japanese, Korean, Portuguese, Russian, and Hindi. | Switch UI language live in Settings, and optionally configure the agent's reply language (`auto` or any supported language). |
+| **Security & Secret Redaction** | Password-protected login with rate limiting & HTTP-only signed cookies, strict CSP headers, isolated child environment (`APP_PASSWORD` stripped from shells/agents), and automatic token/password masking (`server/redact.js`). | Prevents accidental secret leaks into chat history or browser logs and keeps your self-hosted instance locked down. |
+| **PWA & Web Push Notifications** | Installable Progressive Web App with optional Web Push alerts when an agent finishes a long task or asks for tool permission. | Kick off a long refactor, lock your phone, and get notified the moment your input is needed. |
+
+---
+
+## Quick Start
+
+### Option 1: Docker Compose (Recommended)
+
+```bash
+git clone https://github.com/Waifuhtr/agent-web.git
+cd agent-web
+cp .env.example .env
+# Edit .env and set a strong APP_PASSWORD (and optional API keys)
+docker compose up -d --build
+```
+
+Open `http://localhost:7860`, sign in with your `APP_PASSWORD`, create a session, and either:
+- Set `ANTHROPIC_API_KEY` in `.env`, **or**
+- Open the **Terminal** tab and run `claude` to sign in interactively.
+
+> **Lightweight build:** Set `INSTALL_PLAYWRIGHT=0` build arg if you do not need headless Chrome / Playwright MCP.
+
+### Option 2: Run Locally with Node.js (≥ 20)
+
+Make sure `git`, `tmux`, and `@anthropic-ai/claude-code` are installed on your machine:
+
+```bash
+git clone https://github.com/Waifuhtr/agent-web.git
+cd agent-web
+npm install
+APP_PASSWORD=change-me npm start
+```
+
+### Option 3: Hugging Face Spaces (Docker SDK)
+
+1. Create a Docker Space and point it to this repository (or push it to your Space).
+2. Add `APP_PASSWORD` in **Space Settings → Secrets** (plus optional `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`).
+3. *(Recommended)* Attach a **Storage Bucket** mounted at `/data` so sessions, logins, skills, and MCP servers persist across Space restarts.
+
+---
+
+## Managing Skills & MCP Servers
+
+### Installing Skills
+- **From the UI:** Open the sidebar → **Skills** → paste any GitHub repository or subfolder URL containing a `SKILL.md` → choose **User (all sessions)** or **Project (this session)** → install.
+- **From the filesystem:** Place skills in `~/.claude/skills/<name>/SKILL.md` (global) or `<session>/.claude/skills/<name>/SKILL.md` (project-only).
+
+### Installing & Managing MCP Servers
+- **Remote HTTPS / OAuth MCP servers:** Open the model pill → **MCP servers** → add a remote `https://` server → tap **Sign in** to complete OAuth directly in the browser.
+- **Local stdio MCP servers (restart-safe):** Run `agentweb-install` in the Terminal tab or let Claude run it:
+  ```bash
+  agentweb-install mcp filesystem --npm @modelcontextprotocol/server-filesystem \
+    --run "npx -y @modelcontextprotocol/server-filesystem $HOME"
+
+  agentweb-install mcp my-server --git https://github.com/org/my-mcp-server.git
+  agentweb-install help
+  ```
+- **Guardrail against `/tmp` installs:** Managed Claude Code hooks (`scripts/mcp-tmp-guard.js`) warn and block accidentally registering MCP servers from `/tmp` so servers don't vanish on restart.
+- **Multi-engine sync:** User-scope MCP servers configured in `~/.claude.json` are automatically synced to OpenAI Codex (`~/.codex/config.toml`) when Codex is used.
+
+---
+
+## Architecture Overview
+
+```text
+Browser / Mobile PWA (public/)
+  ├── index.html, chat.js, panels.js, app.js, i18n.js (11 languages), theme.js
+  └── WebSocket /ws/chat/:session & /ws/:session (xterm.js)
+         │
+Express + WebSocket Server (server/)
+  ├── index.js        HTTP API, Auth, CSP, WebSocket routing
+  ├── chat.js         Claude Agent SDK + Codex / Gemini / OpenCode orchestration
+  ├── sessions.js     Per-workspace tmux + node-pty terminals
+  ├── memory.js       Automatic MAP.md symbol/dependency graph & Read Guard
+  ├── crossproject.js Cross-project search, SHARED.md & localhost task relay
+  ├── skills.js       GitHub Skill installer & user/project skill manager
+  ├── workspace.js    Sandboxed file explorer, editor, zip & Git operations
+  ├── auth.js         Signed cookies, rate limiting, logout-all
+  └── redact.js       Secret & token masking across logs and chat history
+         │
+Built-in MCP & Lifecycle Scripts (scripts/)
+  ├── agentweb-mcp.js     Built-in MCP server (share_file, note_file, log_change, project_*, ask_*)
+  ├── agentweb-install.js Restart-safe MCP & CLI installer for containers/buckets
+  ├── setup-mcp.js        Managed baseline MCP config (agentweb, playwright, github)
+  └── entrypoint.sh       Storage detection, credential helpers, startup repair
+```
+
+---
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `APP_PASSWORD` | **Yes** | — | Web UI & terminal login password (stripped from child shells/agents). |
+| `PORT` | No | `7860` | HTTP server port. |
+| `SESSION_SECRET` | No | random | Cookie HMAC signing secret (set for stable cookies across restarts). |
+| `WORKSPACE_ROOT` | No | `$HOME/workspace` | Root folder where session workspaces are created. |
+| `AGENTWEB_LANGUAGE` | No | `auto` | Default agent reply language (`auto`, `en`, `tr`, `zh`, `es`, `fr`, `de`, `ja`, `ko`, `pt`, `ru`, `hi`). |
+| `AGENTWEB_PUBLIC_URL` | No | — | Public HTTPS origin when behind a reverse proxy (for MCP OAuth callbacks). |
+| `ANTHROPIC_API_KEY` | No | — | Anthropic API key (optional if signing into Claude Code interactively). |
+| `GEMINI_API_KEY` | No | — | Enables Google Gemini CLI engine and `ask_gemini` helper. |
+| `OPENAI_API_KEY` | No | — | Enables OpenAI Codex CLI (optional if signing in via `codex login --device-auth`). |
+| `GITHUB_TOKEN` / `GH_TOKEN` | No | — | Used by Git credential helper and GitHub MCP server. |
+| `HF_TOKEN` | No | — | Used by Hugging Face Git credential helper. |
+
+See [docs/SETUP.md](docs/SETUP.md) for reverse-proxy, HTTPS, and advanced storage notes.
+
+---
+
+## Development & Tests
+
+```bash
+npm test
+```
+
+All core unit tests run with Node's built-in `node:test` runner and require zero network access or external credentials.
+
+---
+
+## Contributing & Security
+
+- Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and good starter ideas.
+- Found a security issue? Please read [SECURITY.md](SECURITY.md) before opening a public issue.
+- Licensed under the [MIT License](LICENSE).

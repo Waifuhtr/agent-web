@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="theme-color" content="#0d1117" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Agent Web</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+<link rel="stylesheet" href="/vendor/xterm/css/xterm.css" />
+<link rel="stylesheet" href="/vendor/lib/highlight.css" />
+<link rel="stylesheet" href="/style.css" />
+<script src="/theme.js"></script>
+<script src="/i18n.js"></script>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span data-i18n="sessions">Sessions</span>
+        <div class="header-actions">
+          <button id="closeSidebarBtn" class="icon-btn mobile-only" data-i18n-aria="close_menu" aria-label="Close menu">✕</button>
+          <button id="logoutBtn" data-i18n="logout">Sign out</button>
+        </div>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+      <form class="new-session" id="newSessionForm">
+        <input type="text" id="newSessionName" data-i18n-placeholder="new_session_placeholder" placeholder="new-session-name" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button type="submit" data-i18n-aria="add_session" aria-label="Add session">+</button>
+      </form>
+      <nav class="tool-nav" id="toolNav" data-i18n-aria="tools" aria-label="Tools">
+        <button type="button" data-panel="history" data-needs-session><span class="tn-icon">🕘</span><span data-i18n="panel_history">Chat history</span></button>
+        <button type="button" data-panel="files" data-needs-session><span class="tn-icon">📁</span><span data-i18n="panel_files">Files</span></button>
+        <button type="button" data-panel="git" data-needs-session><span class="tn-icon">🌿</span><span data-i18n="panel_git">Git</span></button>
+        <button type="button" data-panel="memory" data-needs-session><span class="tn-icon">🧠</span><span data-i18n="panel_memory">Project memory</span></button>
+        <button type="button" data-panel="tree" data-needs-session><span class="tn-icon">🌳</span><span data-i18n="panel_tree">File tree</span></button>
+        <button type="button" data-panel="skills"><span class="tn-icon">🧩</span><span data-i18n="panel_skills">Skills</span></button>
+        <button type="button" data-panel="gemini"><span class="tn-icon">✨</span><span data-i18n="panel_gemini">Gemini helper</span></button>
+        <button type="button" data-panel="usage"><span class="tn-icon">📊</span><span data-i18n="panel_usage">Usage</span></button>
+        <button type="button" data-panel="settings"><span class="tn-icon">⚙️</span><span data-i18n="panel_settings">Settings</span></button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn hamburger-btn" data-i18n-aria="open_menu" aria-label="Open sessions menu">☰</button>
+        <div class="title-wrap">
+          <span class="label" id="activeSessionLabel" data-i18n="select_session">Select a session</span>
+          <span class="run-dot" id="runDot" hidden></span>
+        </div>
+        <div class="view-switch" id="viewSwitch" hidden>
+          <button type="button" data-view="chat" class="active" data-i18n-aria="chat" data-i18n-title="chat" aria-label="Chat" title="Chat">
+            <svg class="vs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.3A8.5 8.5 0 1 1 21 11.5z" /></svg>
+            <span class="vs-text" data-i18n="chat">Chat</span>
+          </button>
+          <button type="button" data-view="terminal" data-i18n-aria="terminal" data-i18n-title="terminal" aria-label="Terminal" title="Terminal">
+            <svg class="vs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8" /></svg>
+            <span class="vs-text" data-i18n="terminal">Terminal</span>
+          </button>
+        </div>
+        <button type="button" id="newChatBtn" class="icon-btn always" data-i18n-aria="new_chat" data-i18n-title="new_chat" aria-label="New chat" title="New chat" hidden>✎</button>
+      </header>
+
+      <div class="empty-state" id="emptyState">
+        <p data-i18n="empty_state">Open a session on the left or type a new name and press + to create one.</p>
+      </div>
+
+      <section class="view chat-view" id="chatView" hidden>
+        <div class="chat-bg" id="chatBg" hidden aria-hidden="true"></div>
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-list" id="chatList"></div>
+        </div>
+        <div class="composer-wrap">
+          <button type="button" class="jump-btn" id="jumpBtn" data-i18n-aria="jump_bottom" aria-label="Scroll to bottom" hidden>↓</button>
+          <div class="rate-banner" id="rateBanner" hidden></div>
+          <div class="live-note" id="liveNote" hidden></div>
+          <div class="turn-status" id="turnStatus" aria-live="polite" hidden></div>
+          <div class="context-bar" id="contextBar" hidden></div>
+          <div class="slash-pop" id="slashPop" role="listbox" aria-label="Commands and saved prompts" hidden></div>
+          <form class="composer" id="composer">
+            <div class="edit-banner" id="editBanner" hidden></div>
+            <div class="attach-list" id="attachList" hidden></div>
+            <textarea id="promptInput" rows="1" placeholder="Message Claude… ( / commands)" enterkeyhint="enter"></textarea>
+            <div class="composer-row">
+              <button type="button" class="attach-btn" id="attachBtn" data-i18n-aria="attach_label" data-i18n-title="attach_label" aria-label="Attach file or image" title="Attach file or image">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+              </button>
+              <button type="button" class="attach-btn mic-btn" id="micBtn" data-i18n-aria="voice_input" data-i18n-title="voice_input" aria-label="Voice input" title="Voice input" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3M8 21h8" /></svg>
+              </button>
+              <button type="button" class="pill" id="modelPill" data-i18n-aria="model_pill_label" aria-label="Select engine, model and effort"></button>
+              <button type="button" class="pill target-pill" id="targetPill" data-i18n-aria="target_pill_label" aria-label="Choose target engine" hidden></button>
+              <button type="button" class="pill" id="modePill" data-i18n-aria="mode_pill_label" aria-label="Select permission mode"></button>
+              <span class="spacer"></span>
+              <button type="submit" class="send-btn" id="sendBtn" data-i18n-aria="send" aria-label="Send" disabled>↑</button>
+            </div>
+            <input type="file" id="fileInput" multiple hidden />
+          </form>
+        </div>
+      </section>
+
+      <section class="view terminal-view" id="terminalView" hidden>
+        <div class="term-container" id="termContainer">
+          <div id="terminal"></div>
+        </div>
+        <div class="key-toolbar" id="keyToolbar">
+          <button type="button" data-key="esc">Esc</button>
+          <button type="button" data-key="tab">Tab</button>
+          <button type="button" data-mod="ctrl" aria-label="Ctrl">Ctrl</button>
+          <button type="button" data-mod="alt" aria-label="Alt">Alt</button>
+          <button type="button" data-key="ctrlc" aria-label="Ctrl+C">^C</button>
+          <button type="button" data-key="left" aria-label="Left">←</button>
+          <button type="button" data-key="up" aria-label="Up">↑</button>
+          <button type="button" data-key="down" aria-label="Down">↓</button>
+          <button type="button" data-key="right" aria-label="Right">→</button>
+          <button type="button" data-key="pipe" aria-label="Pipe">|</button>
+          <button type="button" data-key="tilde" aria-label="Tilde">~</button>
+          <button type="button" data-key="slash" aria-label="Slash">/</button>
+          <button type="button" data-key="dash" aria-label="Dash">-</button>
+          <button type="button" data-action="copy" data-i18n="copy" aria-label="Copy">Copy</button>
+          <button type="button" data-action="paste" data-i18n-aria="paste" aria-label="Paste">📋</button>
+          <button type="button" data-tmux="new-window" aria-label="New tmux window">＋⧉</button>
+          <button type="button" data-tmux="next-window" aria-label="Next tmux window">⧉→</button>
+          <button type="button" data-key="enter" aria-label="Enter">↵</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Model settings" hidden></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" hidden></div>
+
+  <script src="/vendor/xterm/lib/xterm.js"></script>
+  <script src="/vendor/xterm-addon-fit/lib/addon-fit.js"></script>
+  <script src="/vendor/lib/marked.js"></script>
+  <script src="/vendor/lib/purify.js"></script>
+  <script src="/vendor/lib/highlight.js"></script>
+  <script src="/chat.js"></script>
+  <script src="/panels.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

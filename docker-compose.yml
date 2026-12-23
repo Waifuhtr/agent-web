@@ -1,0 +1,15 @@
+services:
+  agent-web:
+    build: .
+    container_name: agent-web
+    restart: unless-stopped
+    ports:
+      - "${PORT:-7860}:7860"
+    env_file:
+      - .env
+    volumes:
+      # Mount /data so HOME (logins, skills, MCP servers) and workspace sessions persist across rebuilds.
+      - agentweb-data:/data
+
+volumes:
+  agentweb-data:

@@ -1,0 +1,48 @@
+{
+  "name": "agent-web",
+  "version": "1.0.0",
+  "description": "Self-hosted, mobile-first multi-agent coding workspace (Claude Agent SDK, Codex CLI, Gemini CLI) with live tmux terminal, MCP & Skill managers, and automatic project memory (MAP.md).",
+  "license": "MIT",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "claude-agent-sdk",
+    "mcp",
+    "model-context-protocol",
+    "codex",
+    "gemini",
+    "ai-agent",
+    "self-hosted",
+    "web-terminal",
+    "tmux",
+    "pwa"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Waifuhtr/agent-web.git"
+  },
+  "homepage": "https://github.com/Waifuhtr/agent-web#readme",
+  "bugs": {
+    "url": "https://github.com/Waifuhtr/agent-web/issues"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.322",
+    "@highlightjs/cdn-assets": "^11.12.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "dompurify": "^3.4.16",
+    "express": "^4.19.2",
+    "marked": "^18.0.14",
+    "node-pty": "^1.0.0",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0"
+  }
+}

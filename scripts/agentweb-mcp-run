@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs an MCP server installed with agentweb-install: builds its runnable copy
+# on local disk first when needed (after a restart), then becomes the server.
+exec node /app/scripts/agentweb-install.js run "$@"

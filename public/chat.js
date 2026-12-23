@@ -26,76 +26,76 @@
   };
 
   const ALL_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
-  const EFFORT_LABEL = { '': 'Varsayılan', low: 'Düşük', medium: 'Orta', high: 'Yüksek', xhigh: 'Çok yüksek', max: 'Maksimum' };
-  const EFFORT_SHORT = { low: 'Düşük', medium: 'Orta', high: 'Yüksek', xhigh: 'Çok yüksek', max: 'Maks' };
+  const EFFORT_LABEL = { '': 'Default', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
+  const EFFORT_SHORT = { low: 'Low', medium: 'Med', high: 'High', xhigh: 'XHigh', max: 'Max' };
   const EFFORT_DESC = {
-    '': 'Modelin kendi varsayılan seviyesi',
-    low: 'En hızlı; basit işler için',
-    medium: 'Hız ve derinlik dengesi',
-    high: 'Derin düşünme',
-    xhigh: 'Kodlama ve uzun işler için önerilen',
-    max: 'Doğruluk maliyetten önemliyse',
+    '': "Model's default reasoning level",
+    low: 'Fastest; for simple tasks',
+    medium: 'Balanced speed and depth',
+    high: 'Deep reasoning',
+    xhigh: 'Recommended for coding and long tasks',
+    max: 'When accuracy matters more than cost',
   };
   const MODE_LABEL = {
-    default: 'Her işlemde sor',
-    acceptEdits: 'Düzenlemeleri otomatik kabul et',
-    plan: 'Plan modu',
-    auto: 'Otomatik (sınıflandırıcı)',
-    bypassPermissions: 'Tüm izinleri atla',
+    default: 'Ask before actions',
+    acceptEdits: 'Auto-accept file edits',
+    plan: 'Plan mode',
+    auto: 'Auto (safety classifier)',
+    bypassPermissions: 'Bypass all permissions',
   };
-  const MODE_SHORT = { default: 'Sor', acceptEdits: 'Oto-düzenle', plan: 'Plan', auto: 'Otomatik', bypassPermissions: 'İzinsiz' };
+  const MODE_SHORT = { default: 'Ask', acceptEdits: 'Auto-edit', plan: 'Plan', auto: 'Auto', bypassPermissions: 'Bypass' };
   const MODE_DESC = {
-    default: 'Dosya düzenleme ve komutlardan önce izin ister',
-    acceptEdits: 'Dosya düzenlemelerini sormadan yapar, komutlar için sorar',
-    plan: 'Hiçbir şeyi değiştirmez; önce plan hazırlayıp onayını ister',
-    auto: 'Bir güvenlik sınıflandırıcısı izinleri senin yerine verir veya reddeder',
-    bypassPermissions: 'Hiçbir şey sormadan her komutu çalıştırır. Sadece güvendiğin işler için.',
+    default: 'Asks for approval before file edits and shell commands',
+    acceptEdits: 'Applies file edits automatically; still asks before commands',
+    plan: 'Read-only planning; prepares a plan and asks for approval first',
+    auto: 'A safety classifier approves or denies permissions on your behalf',
+    bypassPermissions: 'Runs every tool without prompting. Use only in trusted sandboxes.',
   };
   const TOOL_LABEL = {
-    Bash: 'Komut',
-    Read: 'Okuma',
-    Write: 'Yazma',
-    Edit: 'Düzenleme',
-    MultiEdit: 'Düzenleme',
+    Bash: 'Command',
+    Read: 'Read',
+    Write: 'Write',
+    Edit: 'Edit',
+    MultiEdit: 'Edit',
     NotebookEdit: 'Notebook',
-    Glob: 'Dosya arama',
-    Grep: 'İçerik arama',
+    Glob: 'Find files',
+    Grep: 'Search',
     WebFetch: 'Web',
-    WebSearch: 'Web arama',
-    TodoWrite: 'Görevler',
-    Task: 'Alt ajan',
-    Agent: 'Alt ajan',
-    Skill: 'Yetenek',
-    mcp__agentweb__share_file: 'Dosya paylaşımı',
-    mcp__agentweb__note_file: 'Dosya notu',
-    mcp__agentweb__log_change: 'Değişiklik kaydı',
+    WebSearch: 'Web search',
+    TodoWrite: 'Tasks',
+    Task: 'Subagent',
+    Agent: 'Subagent',
+    Skill: 'Skill',
+    mcp__agentweb__share_file: 'Share file',
+    mcp__agentweb__note_file: 'File note',
+    mcp__agentweb__log_change: 'Log change',
     mcp__agentweb__ask_gemini: 'Gemini',
-    run_shell_command: 'Komut',
-    read_file: 'Okuma',
-    read_many_files: 'Okuma',
-    write_file: 'Yazma',
-    replace: 'Düzenleme',
-    glob: 'Dosya arama',
-    grep_search: 'İçerik arama',
-    search_file_content: 'İçerik arama',
-    list_directory: 'Klasör',
-    google_web_search: 'Web arama',
+    run_shell_command: 'Command',
+    read_file: 'Read',
+    read_many_files: 'Read',
+    write_file: 'Write',
+    replace: 'Edit',
+    glob: 'Find files',
+    grep_search: 'Search',
+    search_file_content: 'Search',
+    list_directory: 'Folder',
+    google_web_search: 'Web search',
     web_fetch: 'Web',
-    save_memory: 'Hafıza',
-    write_todos: 'Görevler',
-    run_command: 'Komut',
-    edit_file: 'Düzenleme',
-    manage_task: 'Görev',
-    ask_question: 'Soru',
-    generate_image: 'Görsel',
-    view_file: 'Okuma',
-    write_to_file: 'Yazma',
-    replace_file_content: 'Düzenleme',
-    multi_replace_file_content: 'Düzenleme',
-    sed_file: 'Düzenleme',
-    find_by_name: 'Dosya arama',
-    list_dir: 'Klasör',
-    search_web: 'Web arama',
+    save_memory: 'Memory',
+    write_todos: 'Tasks',
+    run_command: 'Command',
+    edit_file: 'Edit',
+    manage_task: 'Task',
+    ask_question: 'Question',
+    generate_image: 'Image',
+    view_file: 'Read',
+    write_to_file: 'Write',
+    replace_file_content: 'Edit',
+    multi_replace_file_content: 'Edit',
+    sed_file: 'Edit',
+    find_by_name: 'Find files',
+    list_dir: 'Folder',
+    search_web: 'Web search',
     read_url_content: 'Web',
     notebook_edit: 'Notebook',
   };
@@ -111,32 +111,32 @@
   };
   let mixTarget = 'claude';
   const EMOTION_PREFIX = /^$/;
-  const MCP_STATUS = { connected: 'Bağlı', failed: 'Hata', 'needs-auth': 'Giriş gerekli', pending: 'Bağlanıyor', disabled: 'Kapalı' };
+  const MCP_STATUS = { connected: 'Connected', failed: 'Error', 'needs-auth': 'Sign-in required', pending: 'Connecting', disabled: 'Disabled' };
   const GITHUB_HOST_RE = /(^|\.)githubcopilot\.com$/i;
   // MCP servers defined in these places can be removed for good from the sheet.
   const REMOVABLE_SOURCES = new Set(['user', 'local', 'project']);
   const REMOVE_WHERE = {
-    user: 'Tüm oturumlardan kaldırılır.',
-    local: 'Sadece bu oturumun klasöründen kaldırılır.',
-    project: "Bu klasörün .mcp.json dosyasından silinir.",
+    user: 'Removed from all sessions.',
+    local: 'Removed only from this session folder.',
+    project: 'Removed from this folder\'s .mcp.json.',
   };
   const REMOVE_EFFECT = {
-    agentweb: 'Claude sohbete dosya gönderemez.',
-    playwright: 'Claude web tarayıcısını kullanamaz.',
-    github: 'GitHub MCP araçları gider; gh ve git çalışmaya devam eder.',
+    agentweb: 'Claude will no longer be able to share files in chat.',
+    playwright: 'Claude will no longer be able to drive headless Chrome.',
+    github: 'GitHub MCP tools will be removed; gh and git continue to work.',
   };
   const AUTH_ERROR_RE = /401|403|unauthori[sz]ed|forbidden|auth|registration|token/i;
   const MCP_SCOPE = {
-    user: 'tüm oturumlar',
-    project: "bu klasörün .mcp.json'u",
-    local: 'sadece bu klasör',
-    claudeai: 'claude.ai bağlayıcısı',
-    managed: 'yönetilen',
-    enterprise: 'yönetilen',
-    plugin: 'eklenti',
+    user: 'all sessions',
+    project: 'project .mcp.json',
+    local: 'this session only',
+    claudeai: 'claude.ai connector',
+    managed: 'managed',
+    enterprise: 'managed',
+    plugin: 'plugin',
   };
   const INLINE_TOOLS = new Set(['AskUserQuestion', 'ExitPlanMode']);
-  const SUGGESTIONS = ['Bu klasörde ne var?', 'Bu projeyi bana özetle', 'Basit bir README yaz'];
+  const SUGGESTIONS = ['What is in this folder?', 'Summarize this project', 'Write a clean README'];
   // Model output is untrusted (it can echo prompt-injected file contents):
   // no images (URL-based data exfiltration), no forms/inputs, no inline styles.
   const SANITIZE = {
@@ -220,7 +220,7 @@
   const lbOpen = el('a', 'lb-btn', 'Yeni sekmede aç');
   lbOpen.target = '_blank';
   lbOpen.rel = 'noopener';
-  lbBar.append(lbOpen, iconBtn('✕', 'Kapat', closeLightbox));
+  lbBar.append(lbOpen, iconBtn('×', 'Close', closeLightbox));
   lightbox.append(lbImg, lbBar);
   document.body.appendChild(lightbox);
   // Tap the picture to see it at full size (then scroll around), tap again to fit.
@@ -386,7 +386,7 @@
         return i.query || '';
       case 'TodoWrite': {
         const todos = Array.isArray(i.todos) ? i.todos : [];
-        return `${todos.filter((t) => t.status === 'completed').length}/${todos.length} tamamlandı`;
+        return `${todos.filter((t) => t.status === 'completed').length}/${todos.length} completed`;
       }
       case 'Task':
       case 'Agent':
@@ -481,8 +481,8 @@
 
   function formatDuration(ms) {
     const s = Math.round(ms / 100) / 10;
-    if (s < 60) return `${s.toLocaleString('tr-TR')} sn`;
-    return `${Math.floor(s / 60)} dk ${Math.round(s % 60)} sn`;
+    if (s < 60) return `${s.toLocaleString('en-US')}s`;
+    return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
   }
 
   // ---- scrolling ----
@@ -551,7 +551,7 @@
   function renderEmpty() {
     els.list.replaceChildren();
     const box = el('div', 'chat-empty');
-    box.appendChild(el('div', 'chat-empty-title', 'Ne üzerinde çalışalım?'));
+    box.appendChild(el('div', 'chat-empty-title', 'What should we work on?'));
     if (status && status.cwd) box.appendChild(el('div', 'chat-empty-path', status.cwd));
     const chips = el('div', 'chat-chips');
     for (const text of SUGGESTIONS) {
@@ -570,7 +570,7 @@
 
   function renderThinking(text, live) {
     const details = el('details', `thinking${live ? ' live' : ''}`);
-    details.appendChild(el('summary', null, live ? 'Düşünüyor…' : 'Düşünce'));
+    details.appendChild(el('summary', null, live ? 'Thinking…' : 'Thinking'));
     details.appendChild(el('div', 'thinking-body', text));
     return details;
   }
@@ -675,14 +675,14 @@
     card.appendChild(info);
     const actions = el('div', 'shared-actions');
     if (file.text) {
-      const view = btn('Görüntüle', 'btn ghost small', () => openTextViewer(file));
-      view.setAttribute('aria-label', `${file.name} dosyasını görüntüle`);
+      const view = btn('View', 'btn ghost small', () => openTextViewer(file));
+      view.setAttribute('aria-label', `View ${file.name}`);
       actions.appendChild(view);
     }
-    const download = el('a', 'btn primary small', 'İndir');
+    const download = el('a', 'btn primary small', 'Download');
     download.href = fileUrl(file.id);
     download.setAttribute('download', file.name);
-    download.setAttribute('aria-label', `${file.name} dosyasını indir`);
+    download.setAttribute('aria-label', `Download ${file.name}`);
     actions.appendChild(download);
     card.appendChild(actions);
     return card;
@@ -717,7 +717,7 @@
   });
   const tvDownload = el('a', 'btn primary small', 'İndir');
   const tvBody = el('pre', 'tv-body');
-  tvHead.append(tvTitle, tvCopy, tvDownload, iconBtn('✕', 'Kapat', closeTextViewer));
+  tvHead.append(tvTitle, tvCopy, tvDownload, iconBtn('×', 'Close', closeTextViewer));
   tvPanel.append(tvHead, tvBody);
   textViewer.appendChild(tvPanel);
   document.body.appendChild(textViewer);
@@ -977,20 +977,20 @@
     let text;
     let cls;
     if (ev.stopped) {
-      text = '■ Durduruldu';
+      text = '■ Stopped';
       cls = 'stopped';
     } else if (ev.ok) {
-      text = '✓ Tamamlandı';
+      text = '✓ Done';
       cls = 'ok';
     } else {
-      text = `✕ ${ev.error || 'Hata'}${ev.apiErrorStatus ? ` (HTTP ${ev.apiErrorStatus})` : ''}`;
+      text = `× ${ev.error || 'Error'}${ev.apiErrorStatus ? ` (HTTP ${ev.apiErrorStatus})` : ''}`;
       cls = 'failed';
     }
     const parts = [text];
     if (ev.durationMs && cls !== 'failed') parts.push(formatDuration(ev.durationMs));
     const tokens = tokenText(ev.usage);
     if (tokens) parts.push(tokens);
-    if (ev.reads && ev.reads.files) parts.push(`📖 ${ev.reads.files} okuma`);
+    if (ev.reads && ev.reads.files) parts.push(`📖 ${ev.reads.files} reads`);
     if (!tokens) {
       append(el('div', `turn-end ${cls}`, parts.join(' · ')));
       return;
@@ -999,23 +999,23 @@
     const box = el('details', `turn-end ${cls}`);
     box.appendChild(el('summary', null, parts.join(' · ')));
     const u = ev.usage;
-    const exact = (n) => Math.round(n || 0).toLocaleString('tr-TR');
+    const exact = (n) => Math.round(n || 0).toLocaleString('en-US');
     const rows = [
-      `Giriş: ${exact(u.input)} yeni · ${exact(u.cacheRead)} önbellekten · ${exact(u.cacheWrite)} önbelleğe yazılan`,
-      `Çıkış: ${exact(u.output)} (düşünme dahil)`,
-      `Toplam: ${exact(u.input + u.cacheRead + u.cacheWrite + u.output)} token`,
+      `Input: ${exact(u.input)} new · ${exact(u.cacheRead)} cached · ${exact(u.cacheWrite)} cache write`,
+      `Output: ${exact(u.output)} (including thinking)`,
+      `Total: ${exact(u.input + u.cacheRead + u.cacheWrite + u.output)} tokens`,
     ];
     const timing = ev.gptTiming || ev.geminiTiming;
     if (timing) {
       const label = ev.geminiTiming ? 'Gemini' : 'GPT';
       const { startupMs, firstTextMs, retried } = timing;
-      if (Number.isFinite(startupMs)) rows.push(`${label} açılışı ${formatDuration(startupMs)}${retried ? ' (ikinci deneme)' : ''}`);
-      if (Number.isFinite(firstTextMs)) rows.push(`İlk yazılı yanıt ${formatDuration(firstTextMs)}`);
+      if (Number.isFinite(startupMs)) rows.push(`${label} startup ${formatDuration(startupMs)}${retried ? ' (retry)' : ''}`);
+      if (Number.isFinite(firstTextMs)) rows.push(`First text ${formatDuration(firstTextMs)}`);
     }
     if (Array.isArray(ev.models) && ev.models.length) rows.push(`Model: ${ev.models.join(', ')}`);
-    if (ev.reads) rows.push(`Dosya okuma: ${ev.reads.files} kez, ~${fmtTokens(ev.reads.tokens)} token`);
-    if (ev.context) rows.push(`Konuşmanın boyutu: ~${fmtTokens(ev.context)} token (devam ederken her istekte önbellekten okunur)`);
-    if (ev.apiKey && ev.cost) rows.push(`Tahmini API maliyeti: $${ev.cost.toLocaleString('tr-TR', { maximumFractionDigits: 4 })}`);
+    if (ev.reads) rows.push(`File reads: ${ev.reads.files} calls, ~${fmtTokens(ev.reads.tokens)} tokens`);
+    if (ev.context) rows.push(`Conversation size: ~${fmtTokens(ev.context)} tokens (read from cache on each turn)`);
+    if (ev.apiKey && ev.cost) rows.push(`Estimated API cost: $${ev.cost.toLocaleString('en-US', { maximumFractionDigits: 4 })}`);
     const detail = el('div', 'usage-detail');
     for (const row of rows) detail.appendChild(el('div', null, row));
     box.appendChild(detail);
@@ -1028,8 +1028,8 @@
   function fmtTokens(n) {
     const v = Math.max(0, Math.round(n || 0));
     if (v < 1000) return String(v);
-    if (v < 1e6) return `${(v / 1000).toLocaleString('tr-TR', { maximumFractionDigits: v < 100000 ? 1 : 0 })}k`;
-    return `${(v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}M`;
+    if (v < 1e6) return `${(v / 1000).toLocaleString('en-US', { maximumFractionDigits: v < 100000 ? 1 : 0 })}k`;
+    return `${(v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`;
   }
 
   // "↑" everything Claude read (new + cached prompt), "↓" everything it wrote.
@@ -1037,7 +1037,7 @@
     if (!u) return '';
     const input = (u.input || 0) + (u.cacheRead || 0) + (u.cacheWrite || 0);
     if (!input && !u.output) return '';
-    return `↑ ${fmtTokens(input)} · ↓ ${fmtTokens(u.output)} token`;
+    return `↑ ${fmtTokens(input)} · ↓ ${fmtTokens(u.output)} tokens`;
   }
 
   function fileChip(file) {
@@ -1198,8 +1198,8 @@
     if (!lastUser || !lastUser.uuid || !lastUser.node.isConnected || (status && status.running) || choiceCards.size) return;
     const bar = el('div', 'msg-actions');
     bar.append(
-      btn('✎ Düzenle', 'msg-action', () => startEdit()),
-      btn('↻ Yeniden dene', 'msg-action', () => {
+      btn('Edit', 'msg-action', () => startEdit()),
+      btn('Retry', 'msg-action', () => {
         const msg = { type: 'send', text: lastUser.text, editOf: lastUser.uuid, keepAttachments: true };
         if (engineOf() === 'mixed' && lastUser.target) msg.target = lastUser.target;
         if (send(msg)) cancelEdit();
@@ -1263,12 +1263,12 @@
       refreshMcp();
       startMcpAuth(first.name);
     });
-    const later = btn('✕', 'cb-close', () => {
+    const later = btn('×', 'cb-close', () => {
       for (const m of waiting) authDismissed.add(m.name);
       bar.hidden = true;
     });
-    later.setAttribute('aria-label', 'Şimdilik gizle');
-    bar.replaceChildren(el('span', 'cb-dot cold'), el('span', 'cb-text', `${waiting.map((m) => m.name).join(', ')} MCP girişi bekliyor`), go, later);
+    later.setAttribute('aria-label', 'Dismiss for now');
+    bar.replaceChildren(el('span', 'cb-dot cold'), el('span', 'cb-text', `${waiting.map((m) => m.name).join(', ')} MCP requires sign-in`), go, later);
     bar.hidden = false;
   }
 
@@ -1292,13 +1292,13 @@
     if (forGemini) {
       // Gemini keeps its context in one long conversation (up to ~1M tokens).
       const big = tokens >= 300000;
-      const label = el('span', 'cb-text', `${ENGINE_LABEL[ctxEngine]} bağlamı ~${fmtTokens(tokens)} token${big ? ' · büyüdü, her adım bunu yeniden okur' : ''}`);
-      const action = btn('Özetle → yeni sohbet', 'cb-btn', () => {
+      const label = el('span', 'cb-text', `${ENGINE_LABEL[ctxEngine]} context ~${fmtTokens(tokens)} tokens${big ? ' · large, re-read every turn' : ''}`);
+      const action = btn('Summarize → new chat', 'cb-btn', () => {
         if (status && status.running) {
-          showLive(`${ENGINE_LABEL[ctxEngine]} çalışırken yapılamaz; yanıtın bitmesini bekle.`, 4000);
+          showLive(`Unavailable while ${ENGINE_LABEL[ctxEngine]} is running; wait for the turn to finish.`, 4000);
           return;
         }
-        if (!window.confirm('Yeni sohbet başlasın mı? Proje hafızası, devir notu ve konuşmanın otomatik özeti yeni sohbete verilecek. Bu konuşma Geçmiş sohbetler\'de kalır.')) return;
+        if (!window.confirm('Start a new chat? Project memory, handoff notes, and an automatic summary will be carried over. This conversation stays in Chat history.')) return;
         send({ type: 'new_chat', summary: true });
       });
       bar.replaceChildren(el('span', `cb-dot${big ? ' big' : ''}`), label, action);
@@ -1311,16 +1311,16 @@
     const big = tokens >= 100000;
     const label = el('span', 'cb-text');
     label.textContent = cold
-      ? `Bağlam ~${fmtTokens(tokens)} token · önbellek soğudu: devam etmek hepsini yeniden yazar`
-      : `Bağlam ~${fmtTokens(tokens)} token${big ? ' · büyüdü, her adım bunu yeniden okur' : ''}`;
-    const action = btn('Özetle → yeni sohbet', 'cb-btn', () => {
+      ? `Context ~${fmtTokens(tokens)} tokens · cache cold: continuing rewrites the whole prompt`
+      : `Context ~${fmtTokens(tokens)} tokens${big ? ' · growing, re-read on each turn' : ''}`;
+    const action = btn('Summarize → new chat', 'cb-btn', () => {
       if (status && status.running) {
-        showLive('Claude çalışırken yapılamaz; yanıtın bitmesini bekle.', 4000);
+        showLive('Unavailable while Claude is running; wait for the turn to finish.', 4000);
         return;
       }
       if (!window.confirm(cold
-        ? 'Yeni sohbet başlasın mı? Önbellek soğuk olduğu için Claude\'a özet yazdırılmayacak; bunun yerine proje hafızası, devir notu ve konuşmanın otomatik özeti yeni sohbete verilecek. Bu konuşma Geçmiş sohbetler\'de kalır.'
-        : 'Claude önce devir notunu (.agentweb/HANDOFF.md) ve proje hafızasını güncellesin, sonra yeni sohbet başlasın mı? Bu konuşma Geçmiş sohbetler\'de kalır.')) return;
+        ? 'Start a new chat? Since the prompt cache is cold, project memory, handoff notes, and an automatic summary will carry over instead of re-reading the full chat.'
+        : 'Ask Claude to update .agentweb/HANDOFF.md and MEMORY.md, then start a fresh chat? This conversation stays archived in Chat history.')) return;
       send({ type: 'handoff_new' });
     });
     bar.replaceChildren(el('span', `cb-dot${cold ? ' cold' : big ? ' big' : ''}`), label, action);
@@ -1472,8 +1472,8 @@
   }
 
   function modelName(model, fallback) {
-    if (!model) return fallback || 'Varsayılan';
-    return model.value === '' ? 'Varsayılan' : model.displayName;
+    if (!model) return fallback || 'Default';
+    return model.value === '' ? 'Default' : model.displayName;
   }
 
   function shieldIcon() {
@@ -1512,7 +1512,19 @@
     else if (engine === 'gpt') label = `GPT · ${gptModelName(s.gptModel)}`;
     else if (engine === 'qwen') label = 'OpenCode';
     else if (engine === 'mixed') label = `${label} + Gemini`;
-    els.modelPill.textContent = `${label} ▾`;
+    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chev.setAttribute('viewBox', '0 0 12 12');
+    chev.setAttribute('class', 'pill-icon');
+    chev.setAttribute('aria-hidden', 'true');
+    const cpath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    cpath.setAttribute('d', 'M3 4.5 6 7.5 9 4.5');
+    cpath.setAttribute('fill', 'none');
+    cpath.setAttribute('stroke', 'currentColor');
+    cpath.setAttribute('stroke-width', '1.6');
+    cpath.setAttribute('stroke-linecap', 'round');
+    cpath.setAttribute('stroke-linejoin', 'round');
+    chev.appendChild(cpath);
+    els.modelPill.replaceChildren(document.createTextNode(`${label} `), chev);
     if (els.targetPill) {
       els.targetPill.hidden = engine !== 'mixed';
       els.targetPill.textContent = `→ ${ENGINE_LABEL[mixTarget]}`;
@@ -1879,10 +1891,10 @@
   function mcpSummary() {
     if (!status.init) return '—';
     const list = status.init.mcp || [];
-    if (!list.length) return 'Yok';
+    if (!list.length) return 'None';
     const ok = list.filter((m) => m.status === 'connected').length;
     const bad = list.filter((m) => m.status === 'failed').length;
-    return `${ok}/${list.length} bağlı${bad ? ` · ${bad} hata` : ''}`;
+    return `${ok}/${list.length} connected${bad ? ` · ${bad} failed` : ''}`;
   }
 
   function refreshMcp(start) {
@@ -2191,14 +2203,14 @@
     text.appendChild(el('span', 'opt-title', server.name));
     const meta = [];
     if (MCP_SCOPE[server.scope]) meta.push(MCP_SCOPE[server.scope]);
-    if (server.status === 'connected' && typeof server.tools === 'number') meta.push(`${server.tools} araç`);
+    if (server.status === 'connected' && typeof server.tools === 'number') meta.push(`${server.tools} tools`);
     if (meta.length) text.appendChild(el('span', 'opt-desc', meta.join(' · ')));
     if (server.error) text.appendChild(el('span', 'mcp-error', server.error));
     if (server.tmpPath) text.appendChild(tempHint(server));
     const needsLogin = server.status === 'needs-auth' || (server.status === 'failed' && AUTH_ERROR_RE.test(server.error || ''));
     if (!auth || auth.phase === 'done') {
       if (needsLogin && isGitHubServer(server)) text.appendChild(githubHint());
-      else if (server.status === 'needs-auth') text.appendChild(el('span', 'opt-desc', "Bu sunucu giriş istiyor: Giriş yap'a dokun."));
+      else if (server.status === 'needs-auth') text.appendChild(el('span', 'opt-desc', 'This server requires sign-in: tap Sign in.'));
     }
     const side = el('div', 'mcp-side');
     side.appendChild(el('span', `mcp-badge ${server.status}`, MCP_STATUS[server.status] || server.status || '?'));
@@ -2207,33 +2219,33 @@
       // While a sign-in link is open, a new one can still be requested (an
       // expired or closed page), but the link itself is the main action.
       const open = auth && auth.phase === 'open';
-      side.appendChild(btn(open ? 'Bağlantıyı yenile' : 'Giriş yap', open ? 'mcp-retry' : 'mcp-retry primary', () => startMcpAuth(server.name)));
+      side.appendChild(btn(open ? 'Refresh link' : 'Sign in', open ? 'mcp-retry' : 'mcp-retry primary', () => startMcpAuth(server.name)));
     }
-    // A login waits on "Giriş yap". Logins finished elsewhere (GitHub's token
+    // A login waits on "Sign in". Logins finished elsewhere (GitHub's token
     // via gh auth login or a secret, a claude.ai connector) need a reconnect.
     const elsewhere = isGitHubServer(server) || (auth && auth.mode === 'external');
     // Reconnecting cannot bring back files that were wiped with /tmp.
     const canReconnect = !server.tmpGone && (server.status === 'failed' || (server.status === 'needs-auth' && elsewhere));
     if (mcpState.live && canReconnect && !busy && !edit) {
       side.appendChild(
-        btn('Yeniden bağlan', 'mcp-retry', () => {
-          mcpState = send({ type: 'mcp_reconnect', name: server.name }) ? null : { ...mcpState, error: 'Bağlantı yok, biraz sonra tekrar dene.' };
+        btn('Reconnect', 'mcp-retry', () => {
+          mcpState = send({ type: 'mcp_reconnect', name: server.name }) ? null : { ...mcpState, error: 'Offline; try again in a moment.' };
           renderSheet();
         })
       );
     }
     const source = mcpSource(server);
     if (server.tmpPath && !edit && !busy) {
-      side.appendChild(btn(server.tmpGone ? 'Kalıcı kur' : 'Kalıcı yap', 'mcp-retry primary', () => askClaude(mcpPermanentText(server))));
+      side.appendChild(btn(server.tmpGone ? 'Install permanently' : 'Make permanent', 'mcp-retry primary', () => askClaude(mcpPermanentText(server))));
     }
     if (!edit) {
       if (server.status === 'disabled') {
-        side.appendChild(btn('Aç', 'mcp-retry primary', () => sendMcpEdit(server, { action: 'enable' })));
+        side.appendChild(btn('Enable', 'mcp-retry primary', () => sendMcpEdit(server, { action: 'enable' })));
       }
       if (REMOVABLE_SOURCES.has(source)) {
-        text.appendChild(btn('Kaldır', 'mcp-text-btn', () => setMcpEdit(server.name, { action: 'remove', phase: 'confirm' })));
+        text.appendChild(btn('Remove', 'mcp-text-btn', () => setMcpEdit(server.name, { action: 'remove', phase: 'confirm' })));
       } else if (source === 'claudeai' && server.status !== 'disabled') {
-        text.appendChild(btn('Kapat', 'mcp-text-btn', () => setMcpEdit(server.name, { action: 'disable', phase: 'confirm' })));
+        text.appendChild(btn('Disable', 'mcp-text-btn', () => setMcpEdit(server.name, { action: 'disable', phase: 'confirm' })));
       }
     }
     row.append(text, side);
@@ -2244,7 +2256,7 @@
 
   function renderSheetMcp(body) {
     if (!mcpState) {
-      body.appendChild(el('div', 'sheet-note', 'Durum alınıyor…'));
+      body.appendChild(el('div', 'sheet-note', 'Loading status…'));
       return;
     }
     if (mcpState.error) body.appendChild(el('div', 'sheet-note error', mcpState.error));
@@ -2252,12 +2264,12 @@
     if (!mcpState.live) {
       body.appendChild(
         el('div', 'sheet-note', mcpState.servers.length
-          ? 'Claude şu an çalışmıyor; liste son bilinen durum.'
-          : 'Claude şu an çalışmıyor; MCP sunucuları Claude başlayınca bağlanır.')
+          ? 'Claude is not running right now; showing the last known status.'
+          : 'Claude is not running right now; MCP servers connect when Claude starts.')
       );
       const live = el('div', 'sheet-group');
       live.appendChild(
-        sheetOption("Claude'u başlat ve güncel durumu al", 'Mesaj gönderilmez; konuşma aynen devam eder.', false, () => refreshMcp(true))
+        sheetOption('Start Claude and refresh live status', 'No message is sent; your conversation continues as is.', false, () => refreshMcp(true))
       );
       body.appendChild(live);
     }
@@ -2266,12 +2278,12 @@
       for (const server of mcpState.servers) g.appendChild(mcpRow(server));
       body.appendChild(g);
     } else if (mcpState.live) {
-      body.appendChild(el('div', 'sheet-note', 'Tanımlı MCP sunucusu yok.'));
+      body.appendChild(el('div', 'sheet-note', 'No MCP servers configured.'));
     }
     const running = !!status.running;
     const restart = sheetOption(
-      "Claude'u yeniden başlat",
-      running ? 'Yanıt sürerken kullanılamaz.' : 'Konuşma korunur; ~/.claude.json ve .mcp.json değişiklikleri bir sonraki mesajla yüklenir.',
+      'Restart Claude',
+      running ? 'Unavailable while a turn is running.' : 'Keeps your conversation; reloads ~/.claude.json and .mcp.json on the next message.',
       false,
       () => {
         if (status.running) return;
@@ -2291,7 +2303,7 @@
     mcpRenderPending = false;
     const s = status.settings;
     const header = el('div', 'sheet-header');
-    if (sheetView === 'main') header.appendChild(iconBtn('✕', 'Kapat', closeSheet));
+    if (sheetView === 'main') header.appendChild(iconBtn('×', 'Close', closeSheet));
     else {
       header.appendChild(
         iconBtn('‹', 'Geri', () => {
@@ -2598,7 +2610,7 @@
         chip.appendChild(bar);
       }
       if (item.status === 'error' && item.previewUrl) chip.appendChild(el('span', 'attach-badge', '!'));
-      const remove = btn('✕', 'attach-remove', () => removeAttachment(item));
+      const remove = btn('×', 'attach-remove', () => removeAttachment(item));
       remove.setAttribute('aria-label', `${item.name} dosyasını kaldır`);
       chip.appendChild(remove);
       els.attachList.appendChild(chip);

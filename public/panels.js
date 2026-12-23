@@ -139,7 +139,7 @@
     back.setAttribute('aria-label', t('back'));
     head.append(back, el('div', 'p-title', title));
     if (actions) head.appendChild(actions);
-    const closeBtn = btn('✕', 'icon-btn always', close);
+    const closeBtn = btn('×', 'icon-btn always', close);
     closeBtn.setAttribute('aria-label', t('close'));
     head.appendChild(closeBtn);
     const body = el('div', 'p-body');
@@ -453,16 +453,16 @@
     })));
     const st = await api(`/api/git/${enc(s)}/status?repo=${enc(gitRepo)}`);
     if (!ok()) return;
-    body.appendChild(note(`Dal: ${st.branch || '?'}${st.ahead ? ` · ${st.ahead} gönderilmemiş commit` : ''}${st.behind ? ` · ${st.behind} commit geride` : ''}${st.remote ? ` · ${st.remote}` : ''}`));
+    body.appendChild(note(`Branch: ${st.branch || '?'}${st.ahead ? ` · ${st.ahead} unpushed` : ''}${st.behind ? ` · ${st.behind} behind` : ''}${st.remote ? ` · ${st.remote}` : ''}`));
     if (!st.identity.name || !st.identity.email) {
-      const name = input('text', '', 'Ad Soyad');
-      const email = input('email', '', 'e-posta');
+      const name = input('text', '', 'Full name');
+      const email = input('email', '', 'email@example.com');
       body.appendChild(
         section(
-          'Commit kimliği eksik',
+          'Missing Git commit identity',
           name,
           email,
-          btn('Kaydet', 'btn primary small', async () => {
+          btn('Save', 'btn primary small', async () => {
             try {
               await api('/api/git-identity', { method: 'POST', json: { name: name.value, email: email.value } });
               renderGit();
@@ -474,23 +474,23 @@
       );
     }
     const files = el('div', 'p-list');
-    if (!st.files.length) files.appendChild(note('Değişiklik yok.'));
+    if (!st.files.length) files.appendChild(note('Working tree clean.'));
     for (const f of st.files) {
       const row = btn('', 'p-item', () => openDiff(f.path));
       row.append(el('span', `p-item-title git-${f.code === '?' ? 'new' : f.code}`, f.path), el('span', 'p-item-meta', f.label));
       files.appendChild(row);
     }
-    body.appendChild(section(`Değişiklikler (${st.files.length}${st.more ? '+' : ''})`, files));
+    body.appendChild(section(`Changes (${st.files.length}${st.more ? '+' : ''})`, files));
     const msg = el('textarea', 'p-input p-commit');
-    msg.placeholder = 'Commit mesajı';
+    msg.placeholder = 'Commit message';
     const out = el('pre', 'p-output');
     out.hidden = true;
     const run = async (fn) => {
       out.hidden = false;
-      out.textContent = 'Çalışıyor…';
+      out.textContent = 'Running…';
       try {
         const res = await fn();
-        out.textContent = res.output || 'Tamam.';
+        out.textContent = res.output || 'Done.';
         setTimeout(renderGit, 1200);
       } catch (err) {
         out.textContent = err.message;
@@ -498,18 +498,18 @@
     };
     const row = el('div', 'p-row');
     row.append(
-      btn('Hepsini commit et', 'btn primary small', () => run(() => api(`/api/git/${enc(s)}/commit`, { method: 'POST', json: { repo: gitRepo, message: msg.value } }))),
+      btn('Commit all', 'btn primary small', () => run(() => api(`/api/git/${enc(s)}/commit`, { method: 'POST', json: { repo: gitRepo, message: msg.value } }))),
       btn('Push', 'btn small', () => run(() => api(`/api/git/${enc(s)}/sync`, { method: 'POST', json: { repo: gitRepo, action: 'push' } }))),
       btn('Pull', 'btn small', () => run(() => api(`/api/git/${enc(s)}/sync`, { method: 'POST', json: { repo: gitRepo, action: 'pull' } }))),
-      btn('Claude yazsın', 'btn ghost small', () => {
+      btn('Ask Claude', 'btn ghost small', () => {
         close();
-        window.ChatView.askClaude(`${gitRepo === '.' ? '' : `${gitRepo} deposundaki `}değişiklikleri incele, anlamlı bir commit mesajıyla commit et (push etme).`);
+        window.ChatView.askClaude(`Review the changes${gitRepo === '.' ? '' : ` in ${gitRepo}`} and commit them with a clear message (do not push).`);
       })
     );
-    if (st.files.length || st.ahead || st.behind) body.appendChild(section('Gönder', msg, row, out));
+    if (st.files.length || st.ahead || st.behind) body.appendChild(section('Commit & Sync', msg, row, out));
     const log = el('div', 'p-list');
     for (const c of st.log) log.appendChild(el('div', 'p-log', `${c.hash} · ${c.when} · ${c.subject}`));
-    if (st.log.length) body.appendChild(section('Son commit\'ler', log));
+    if (st.log.length) body.appendChild(section('Recent commits', log));
   }
 
   async function openDiff(file) {
@@ -539,33 +539,33 @@
     if (!ok()) return;
     body.appendChild(
       note(
-        'Yeni bir sohbet projeyi baştan okumak yerine bunlarla başlar: MEMORY (Claude\'un proje hakkında öğrendikleri), HANDOFF (nerede kalındı) ve otomatik proje haritası (dosyalar, fonksiyonlar, satır numaraları). Claude bunları kendisi günceller; istersen buradan düzeltebilirsin.'
+        'New conversations start with these files instead of re-reading the codebase: MEMORY (durable project knowledge), HANDOFF (current status & next steps), and the automatic project map (files, symbols, line numbers, dependencies).'
       )
     );
-    const stats = m.stats ? `${m.stats.files} dosya · ${m.stats.lines.toLocaleString('tr-TR')} satır` : 'henüz yok';
+    const stats = m.stats ? `${m.stats.files} files · ${m.stats.lines.toLocaleString('en-US')} lines` : 'not indexed yet';
     const mapRow = el('div', 'p-row');
     mapRow.append(
-      el('span', 'p-hint', `Harita: ${stats}`),
-      btn('Haritayı yenile', 'btn small', async (e) => {
+      el('span', 'p-hint', `Map: ${stats}`),
+      btn('Refresh map', 'btn small', async (e) => {
         e.target.disabled = true;
-        e.target.textContent = 'Taranıyor…';
+        e.target.textContent = 'Scanning…';
         await api(`/api/memory/${enc(s)}/map`, { method: 'POST' }).catch((err) => window.alert(err.message));
         renderMemory();
       })
     );
-    body.appendChild(section('Proje haritası (.agentweb/MAP.md)', mapRow));
+    body.appendChild(section('Project map (.agentweb/MAP.md)', mapRow));
     for (const [key, title, hint] of [
-      ['memory', 'MEMORY.md', 'Kalıcı bilgi: amaç, mimari, nerede ne var, nasıl çalıştırılır, kararlar.'],
-      ['handoff', 'HANDOFF.md', 'Son durum: yapılanlar, sıradaki adımlar, açık sorular.'],
+      ['memory', 'MEMORY.md', 'Durable knowledge: purpose, architecture, key paths, build/run/test commands, decisions.'],
+      ['handoff', 'HANDOFF.md', 'Current state: what was done, next steps, open questions.'],
     ]) {
       const area = el('textarea', 'p-editor small');
       area.value = m[key] || '';
-      area.placeholder = '(boş)';
-      const saveBtn = btn('Kaydet', 'btn small', async () => {
+      area.placeholder = '(empty)';
+      const saveBtn = btn('Save', 'btn small', async () => {
         try {
           await api(`/api/memory/${enc(s)}/${key}`, { method: 'PUT', json: { text: area.value } });
-          saveBtn.textContent = 'Kaydedildi ✓';
-          setTimeout(() => (saveBtn.textContent = 'Kaydet'), 1500);
+          saveBtn.textContent = 'Saved ✓';
+          setTimeout(() => (saveBtn.textContent = 'Save'), 1500);
         } catch (err) {
           window.alert(err.message);
         }
@@ -574,11 +574,11 @@
     }
     body.appendChild(
       section(
-        'Kurulum betiği (.agentweb/setup.sh)',
-        note('Projenin sanal ortamı ya da araçları yeniden başlatmada kayboluyorsa, onları yeniden kuran komutları bu dosyaya yaz (ya da Claude\'dan iste). Agent Web, Space her açıldığında oturum ilk açılırken arka planda bir kez çalıştırır.'),
-        btn('Claude hazırlasın', 'btn ghost small', () => {
+        'Setup script (.agentweb/setup.sh)',
+        note('If your project needs a virtualenv or local tools rebuilt after container restarts, put idempotent setup commands here. Agent Web runs it automatically once per session after startup.'),
+        btn('Ask Claude to create it', 'btn ghost small', () => {
           close();
-          window.ChatView.askClaude('Bu projenin çalışması için gereken ortamı (sanal ortam, bağımlılıklar, araçlar) Space yeniden başladıktan sonra otomatik geri kuran, tekrar çalıştırılabilir (idempotent) bir .agentweb/setup.sh yaz. Ortamları mümkünse $AGENTWEB_LOCAL altına kur (bucket symlink saklamaz). Sonra bir kez çalıştırıp dene.');
+          window.ChatView.askClaude('Write an idempotent .agentweb/setup.sh that rebuilds this project environment after a container restart. Put virtualenvs/dependencies under $AGENTWEB_LOCAL when possible, then test it once.');
         })
       )
     );
@@ -590,22 +590,22 @@
     const ok = guard();
     const s = ctx.session;
     const body = frame(TITLES.skills);
-    const url = input('url', '', 'https://github.com/sahip/repo veya …/tree/main/skills/isim');
-    const scope = select([['user', 'Tüm oturumlar (~/.claude/skills)'], ['project', 'Sadece bu oturum']], 'user');
+    const url = input('url', '', 'https://github.com/owner/repo or …/tree/main/skills/name');
+    const scope = select([['user', 'All sessions (~/.claude/skills)'], ['project', 'This session only']], 'user');
     if (!s) scope.disabled = true;
-    const replace = toggle('Varsa güncelle (üzerine yaz)', false, () => {});
+    const replace = toggle('Update if already installed (overwrite)', false, () => {});
     const out = note('', 'hidden');
     out.hidden = true;
-    const installBtn = btn('Kur', 'btn primary small', async () => {
+    const installBtn = btn('Install', 'btn primary small', async () => {
       installBtn.disabled = true;
       out.hidden = false;
-      out.textContent = 'İndiriliyor…';
+      out.textContent = 'Downloading…';
       try {
         const res = await api(`/api/skills/install?session=${enc(s || '')}`, { method: 'POST', json: { url: url.value, scope: scope.value, replace: replace.querySelector('input').checked, session: s } });
         out.textContent = [
-          res.installed.length ? `Kuruldu: ${res.installed.map((i) => i.name).join(', ')}` : '',
-          res.skipped.length ? `Atlandı: ${res.skipped.map((i) => `${i.id} (${i.reason})`).join(', ')}` : '',
-          'Yeni skill\'ler bir sonraki mesajda (ya da Claude yeniden başlayınca) kullanılabilir.',
+          res.installed.length ? `Installed: ${res.installed.map((i) => i.name).join(', ')}` : '',
+          res.skipped.length ? `Skipped: ${res.skipped.map((i) => `${i.id} (${i.reason})`).join(', ')}` : '',
+          'New skills are available on the next message (or after restarting Claude).',
         ]
           .filter(Boolean)
           .join(' · ');
@@ -615,24 +615,24 @@
       }
       installBtn.disabled = false;
     });
-    body.appendChild(section("GitHub'dan kur", url, scope, replace, installBtn, out));
-    body.appendChild(note("Sohbette Claude'a “şu skill'i kur” dersen o da ~/.claude/skills altına kurar; skill'ler düz dosya olduğu için yeniden başlatmada kaybolmaz (betiklerinin çalıştırma izni her açılışta geri verilir)."));
+    body.appendChild(section('Install from GitHub', url, scope, replace, installBtn, out));
+    body.appendChild(note('You can also ask Claude directly in chat to install a skill into ~/.claude/skills. Skills are plain files and survive container restarts.'));
     const data = await api(`/api/skills?session=${enc(s || '')}`);
     if (!ok()) return;
     const listOf = (items, sc) => {
       const box = el('div', 'p-list');
-      if (!items.length) box.appendChild(note('Yok.'));
+      if (!items.length) box.appendChild(note('None.'));
       for (const k of items) {
         const row = el('div', 'p-skill');
         const text = el('div', 'p-skill-text');
         text.append(el('div', 'p-item-title', k.name), el('div', 'p-hint', k.description));
         const acts = el('div', 'p-skill-acts');
         acts.append(
-          btn('Kullan', 'btn small', () => {
+          btn('Use', 'btn small', () => {
             close();
             window.ChatView.askClaude(`/${k.name} `);
           }),
-          btn('Göster', 'btn ghost small', async () => {
+          btn('View', 'btn ghost small', async () => {
             try {
               const c = await api(`/api/skills/${sc}/${enc(k.id)}?session=${enc(s || '')}`);
               ctx.onBack = () => {
@@ -640,13 +640,13 @@
                 renderSkills();
               };
               const b = frame(k.name);
-              b.append(note(`Dosyalar: ${c.files.join(', ')}`), el('pre', 'p-output', c.text));
+              b.append(note(`Files: ${c.files.join(', ')}`), el('pre', 'p-output', c.text));
             } catch (err) {
               window.alert(err.message);
             }
           }),
-          btn('Kaldır', 'btn ghost small danger', async () => {
-            if (!window.confirm(`${k.name} kaldırılsın mı?`)) return;
+          btn('Remove', 'btn ghost small danger', async () => {
+            if (!window.confirm(`Remove ${k.name}?`)) return;
             await api(`/api/skills/${sc}/${enc(k.id)}?session=${enc(s || '')}`, { method: 'DELETE' }).catch((err) => window.alert(err.message));
             renderSkills();
           })
@@ -656,8 +656,8 @@
       }
       return box;
     };
-    body.appendChild(section('Kurduğun skill\'ler (tüm oturumlar)', listOf(data.user, 'user')));
-    if (s) body.appendChild(section('Bu oturumun skill\'leri', listOf(data.project, 'project')));
+    body.appendChild(section('Installed skills (all sessions)', listOf(data.user, 'user')));
+    if (s) body.appendChild(section('Project skills (this session)', listOf(data.project, 'project')));
     const others = (data.commands || []).filter((c) => !c.builtin && !data.user.some((u) => u.name === c.name) && !data.project.some((u) => u.name === c.name));
     if (others.length) {
       const box = el('div', 'p-list');
@@ -669,7 +669,7 @@
         row.append(el('span', 'p-item-title', `/${c.name}`), el('span', 'p-item-meta', c.description || ''));
         box.appendChild(row);
       }
-      body.appendChild(section("Claude'un gördüğü diğer skill ve komutlar (eklentiler, claude.ai)", box));
+      body.appendChild(section('Other skills & commands (plugins, claude.ai)', box));
     }
   }
 
@@ -767,17 +767,17 @@
 
   function backgroundSection(prefs, setPref) {
     const bg = prefs.background || { ver: 0, dim: 55, blur: 0 };
-    const box = section('Sohbet arka planı');
+    const box = section('Chat background');
     const preview = el('div', 'bg-preview');
     if (bg.ver) preview.style.backgroundImage = `url("/api/background/image?v=${bg.ver}")`;
-    else preview.textContent = 'Görsel seçilmedi';
+    else preview.textContent = 'No image selected';
     const file = el('input');
     file.type = 'file';
     file.accept = 'image/*';
     file.hidden = true;
     const status = el('div', 'p-hint');
-    const pick = btn(bg.ver ? 'Görseli değiştir' : 'Görsel seç', 'btn small', () => file.click());
-    const remove = btn('Kaldır', 'btn ghost small danger', async () => {
+    const pick = btn(bg.ver ? 'Change image' : 'Choose image', 'btn small', () => file.click());
+    const remove = btn('Remove', 'btn ghost small danger', async () => {
       await api('/api/background', { method: 'DELETE' }).catch((err) => window.alert(err.message));
       renderSettings();
     });
@@ -816,7 +816,7 @@
     if (bg.ver) {
       box.append(range('Karartma', 0, 90, bg.dim, '%', 'dim'), range('Bulanıklık', 0, 24, bg.blur, ' px', 'blur'));
     }
-    box.appendChild(el('div', 'p-hint', 'Görsel tüm sohbetlerde arka plan olur; yazılar okunsun diye karartma ayarlanabilir. Büyük fotoğraflar otomatik küçültülür.'));
+    box.appendChild(el('div', 'p-hint', 'Shown behind chat messages across all sessions; dim and blur can be adjusted for readability.'));
     return box;
   }
 
@@ -891,7 +891,7 @@
   async function renderPush(box) {
     const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (!supported) {
-      box.appendChild(note('Bu tarayıcı bildirimleri desteklemiyor. (iPhone\'da önce “Ana ekrana ekle” ile uygulama olarak kurmak gerekir.)'));
+      box.appendChild(note('This browser does not support Web Push notifications. (On iPhone, add Agent Web to your Home Screen first.)'));
       return;
     }
     const reg = await navigator.serviceWorker.ready;
@@ -899,11 +899,11 @@
     let active = false;
     if (sub) active = (await api('/api/push/status', { method: 'POST', json: { endpoint: sub.endpoint } }).catch(() => ({}))).subscribed;
     box.appendChild(
-      toggle('Claude bitirince / izin isteyince bildir', active, async (on) => {
+      toggle('Notify when agent finishes or needs approval', active, async (on) => {
         try {
           if (on) {
             const perm = await Notification.requestPermission();
-            if (perm !== 'granted') throw new Error('Bildirim izni verilmedi.');
+            if (perm !== 'granted') throw new Error('Notification permission denied.');
             const { key } = await api('/api/push/key');
             const s = sub || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(key) }));
             await api('/api/push/subscribe', { method: 'POST', json: { subscription: s.toJSON() } });
@@ -915,9 +915,9 @@
           window.alert(err.message);
         }
         renderSettings();
-      }, 'Sayfa açık ve görünürken bildirim gelmez.')
+      }, 'Notifications are suppressed while the tab is open and active.')
     );
-    if (active) box.appendChild(btn('Deneme bildirimi gönder', 'btn small', () => api('/api/push/test', { method: 'POST' }).catch((err) => window.alert(err.message))));
+    if (active) box.appendChild(btn('Send test notification', 'btn small', () => api('/api/push/test', { method: 'POST' }).catch((err) => window.alert(err.message))));
   }
 
   // ---- file tree (the project map as a live tree) ----
@@ -928,13 +928,13 @@
     const body = frame(TITLES.tree);
     const state = { data: null, open: new Set(['']), selected: null, query: '' };
     const statsEl = el('div', 'p-hint');
-    const search = input('search', '', 'Dosya, fonksiyon ya da not ara…');
-    const refresh = btn('Haritayı yenile', 'btn small', async () => {
+    const search = input('search', '', 'Search files, symbols, or notes…');
+    const refresh = btn('Refresh map', 'btn small', async () => {
       refresh.disabled = true;
-      refresh.textContent = 'Taranıyor…';
+      refresh.textContent = 'Scanning…';
       await api(`/api/memory/${enc(s)}/map`, { method: 'POST' }).catch((err) => window.alert(err.message));
       refresh.disabled = false;
-      refresh.textContent = 'Haritayı yenile';
+      refresh.textContent = 'Refresh map';
       await load(true);
     });
     const top = el('div', 'p-row');
@@ -943,7 +943,7 @@
     state.mode = localStorage.getItem('agentweb-tree-mode') === 'graph' ? 'graph' : 'list';
     const tabs = el('div', 'ft-tabs');
     const tabBtns = {};
-    for (const [mode, label] of [['list', 'Liste'], ['graph', 'Takımyıldız']]) {
+    for (const [mode, label] of [['list', 'Tree'], ['graph', 'Graph']]) {
       tabBtns[mode] = btn(label, 'ft-tab', () => {
         state.mode = mode;
         state.selected = null;
@@ -957,7 +957,7 @@
     let graph = null;
     let graphAt = 0;
     body.append(
-      note('Claude her turdan sonra bu ağacı kendisi günceller. Yapay zekâ dosyaları tekrar okumak yerine buradaki bilgiye bakar: hangi dosya neyi kullanıyor, kim onu kullanıyor, içindeki fonksiyonlar, son değişiklikler. Bu panel token harcamaz.'),
+      note('Automatically updated after each turn. Agents inspect this map instead of re-reading files: dependencies, symbols, line numbers, and recent changes. Viewing this panel uses zero tokens.'),
       top,
       tabs,
       search,
@@ -975,9 +975,9 @@
     const byPath = () => new Map(state.data.files.map((f) => [f.path, f]));
     const ago = (ms) => {
       const m = Math.round((Date.now() - ms) / 60000);
-      if (m < 1) return 'az önce';
-      if (m < 60) return `${m} dk önce`;
-      if (m < 1440) return `${Math.round(m / 60)} sa önce`;
+      if (m < 1) return 'just now';
+      if (m < 60) return `${m}m ago`;
+      if (m < 1440) return `${Math.round(m / 60)}h ago`;
       return fmtDate(ms);
     };
     const recent = (f) => f.mtime && Date.now() - f.mtime < 30 * 60000;
@@ -1090,9 +1090,9 @@
       view.textContent = '';
       const files = state.data.files;
       const totalLines = files.reduce((n, f) => n + (f.lines || 0), 0);
-      statsEl.textContent = files.length ? `${files.length} dosya · ${totalLines.toLocaleString('tr-TR')} satır · güncellendi: ${ago(state.data.at)}` : 'Harita henüz yok.';
+      statsEl.textContent = files.length ? `${files.length} files · ${totalLines.toLocaleString('en-US')} lines · updated: ${ago(state.data.at)}` : 'No map yet.';
       if (!files.length) {
-        view.appendChild(note('Bu projenin haritası henüz çıkarılmadı. "Haritayı yenile"ye bas ya da Claude ile bir tur konuş.'));
+        view.appendChild(note('Project map has not been generated yet. Click "Refresh map" or start a conversation.'));
         return;
       }
       for (const m of Object.keys(tabBtns)) tabBtns[m].classList.toggle('active', m === state.mode && !state.selected);
@@ -1131,7 +1131,7 @@
       if (recentFiles.length) {
         const box = el('div', 'ft-links');
         for (const f of recentFiles) box.appendChild(fileRow(f, f.path));
-        view.appendChild(section('Son 30 dakikada değişenler', box));
+        view.appendChild(section('Changed in last 30 min', box));
       }
       const tree = el('div', 'ft-tree');
       drawDir(buildTree(files), '', tree);

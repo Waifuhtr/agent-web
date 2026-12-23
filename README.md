@@ -4,6 +4,54 @@
 
 Run it on **[Hugging Face Spaces](https://huggingface.co/spaces) (recommended — the best environment for Agent Web)**, on your own server with Docker Compose, or locally with Node.js — and control your coding agents seamlessly from a desktop browser or your phone (PWA).
 
+<p align="center">
+  <img src="docs/screenshots/desktop-chat.png" alt="Agent Web desktop workspace showing Claude chat, inline code diff, test run, shared file download card, and context bar" width="100%" />
+</p>
+
+---
+
+## Screenshots
+
+### Mobile-First PWA — Chat & Live `tmux` Terminal
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/mobile-chat.png" alt="Agent Web mobile PWA chat view with file download card, markdown table, token summary, and model controls" width="320" /><br />
+      <sub><b>Mobile Chat UI</b> — streaming replies, diffs, <code>share_file</code> cards &amp; context meter</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/mobile-terminal.png" alt="Agent Web mobile live tmux terminal with touch key toolbar" width="320" /><br />
+      <sub><b>Live <code>tmux</code> Terminal</b> — touch toolbar (<code>Esc</code>, <code>Tab</code>, <code>Ctrl</code>, <code>Alt</code>, <code>^C</code>, arrows, tmux)</sub>
+    </td>
+  </tr>
+</table>
+
+### Built-In Engineering Tools
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/skills-manager.png" alt="Skill Manager panel installing skills from GitHub across user and project scopes" width="100%" /><br />
+      <sub><b>Skill Manager</b> — install <code>SKILL.md</code> skills from GitHub (user or project scope)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/project-memory-tree.png" alt="Automatic Project Memory and File Tree panel showing dependency badges and line counts" width="100%" /><br />
+      <sub><b>Automatic Project Memory (<code>MAP.md</code>)</b> — live dependency graph &amp; symbol index (zero tokens)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/multi-agent-sheet.png" alt="Multi-Agent Engine and Model selector supporting Claude, Gemini, Claude + Gemini, GPT, and OpenCode" width="100%" /><br />
+      <sub><b>Multi-Agent Engine Picker</b> — Claude, Gemini, Claude + Gemini, Codex (GPT), OpenCode &amp; MCP</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-i18n.png" alt="Settings panel with 11-language UI selector, dark/light themes, and Read Guard toggle" width="100%" /><br />
+      <sub><b>11-Language UI &amp; Guardrails</b> — live language switcher, themes, Web Push &amp; &gt;400-line Read Guard</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Why Agent Web?
